@@ -21,6 +21,8 @@ def validate_file(path, quarantine_dir="data/processed"):
     bad_amount = amt.isna() & ~df["amount"].isna() & (df["amount"].str.strip() != "")
     problems[bad_amount] += "bad_amount_type;"
 
+    neg = pd.to_numeric(df["amount"], errors="coerce") < 0
+    problems[neg.fillna(False)] += "negative_amount;"
     is_bad = problems != ""
     clean = df[~is_bad].copy()
     quarantined = df[is_bad].copy()
