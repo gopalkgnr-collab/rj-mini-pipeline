@@ -1,0 +1,10 @@
+venv/
+data/raw/*.csv
+data/processed/*.csv
+warehouse/*.db
+models/*.pkl
+models/*.pkl.previous
+logs/*.log
+__pycache__/
+*.pyc
+.pytest_cache/

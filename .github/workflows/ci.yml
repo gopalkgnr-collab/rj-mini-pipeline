@@ -1,0 +1,46 @@
+# CI/CD PIPELINE - GitHub Actions
+# THIS is "the code inside a pipeline" you asked about.
+# Read it top to bottom: trigger -> environment -> steps.
+#
+# WHEN does it run?  'on: push' = every time you push to main.
+# WHAT would you change in real work?
+#   - the python-version when the team upgrades
+#   - the test command if the test folder moves
+#   - add a deploy job when there's somewhere to deploy to
+
+name: pipeline-ci
+
+on:
+  push:
+    branches: [ main ]        # trigger: any push to main
+  pull_request:
+    branches: [ main ]        # and on PRs, so reviewers see test results
+
+jobs:
+  test:
+    runs-on: ubuntu-latest    # GitHub rents a fresh Linux VM per run
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run the test suite        # the CI safety net
+        run: python -m pytest tests/ -v
+
+      - name: Smoke-run the pipeline    # prove it executes end to end
+        run: python run_pipeline.py
+
+  docker-build:
+    needs: test                          # runs ONLY if tests passed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Docker image    # in real work: push to ECR next
+        run: docker build -t rj-mini-pipeline .
